@@ -1,5 +1,8 @@
 package org.example.javalaborbeadando.helyszin;
 
+import org.example.javalaborbeadando.entity.Helyszin;
+import org.example.javalaborbeadando.repository.HelyszinRepository;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;

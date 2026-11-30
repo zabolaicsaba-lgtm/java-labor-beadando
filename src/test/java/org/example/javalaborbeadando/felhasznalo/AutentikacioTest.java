@@ -8,7 +8,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,7 +31,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.open-in-view=false"
 })
-@ActiveProfiles("mysql")
 @AutoConfigureMockMvc
 class AutentikacioTest {
     @Autowired private MockMvc mockMvc;
@@ -41,22 +39,25 @@ class AutentikacioTest {
 
     @BeforeEach
     void clearUsers() {
-        jdbc.update("DELETE FROM felhasznalo");
+        jdbc.update("DELETE FROM users");
     }
 
     @Test
     void registrationLoginAndLogout() throws Exception {
-        mockMvc.perform(get("/abc123/regisztracio").contextPath("/abc123"))
+        mockMvc.perform(get("/abc123/register").contextPath("/abc123"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("/abc123/regisztracio")));
-        mockMvc.perform(post("/abc123/regisztracio").contextPath("/abc123").with(csrf())
+                .andExpect(content().string(containsString("/abc123/register")));
+        mockMvc.perform(post("/abc123/register").contextPath("/abc123").with(csrf())
                         .param("username", "elek").param("password", "password123").param("szerepkor", "ADMIN"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/abc123/login"));
-        String hash = jdbc.queryForObject("SELECT jelszo_hash FROM felhasznalo WHERE username = 'elek'", String.class);
+                .andExpect(redirectedUrl("/abc123/login?registered"));
+        mockMvc.perform(get("/abc123/login").contextPath("/abc123").param("registered", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Sikeres regisztráció")));
+        String hash = jdbc.queryForObject("SELECT password FROM users WHERE username = 'elek'", String.class);
         assertThat(hash).isNotEqualTo("password123");
         assertThat(encoder.matches("password123", hash)).isTrue();
-        assertThat(jdbc.queryForObject("SELECT szerepkor FROM felhasznalo WHERE username = 'elek'", String.class)).isEqualTo("USER");
+        assertThat(jdbc.queryForObject("SELECT role FROM users WHERE username = 'elek'", String.class)).isEqualTo("USER");
 
         var result = mockMvc.perform(formLogin().user("elek").password("password123"))
                 .andExpect(authenticated().withUsername("elek").withRoles("USER"))
@@ -73,31 +74,44 @@ class AutentikacioTest {
 
     @Test
     void invalidAndDuplicateRegistrationsAreRejected() throws Exception {
-        mockMvc.perform(post("/regisztracio").with(csrf()).param("username", "ADMIN").param("password", "short"))
+        mockMvc.perform(post("/register").with(csrf()).param("username", "ADMIN").param("password", "short"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("A felhasználónév 3")))
                 .andExpect(content().string(containsString("A jelszó 8")));
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM felhasznalo", Integer.class)).isZero();
-        jdbc.update("INSERT INTO felhasznalo (username, jelszo_hash, szerepkor) VALUES (?, ?, ?)", "elek", encoder.encode("password123"), "USER");
-        mockMvc.perform(post("/regisztracio").with(csrf()).param("username", "elek").param("password", "password123"))
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Integer.class)).isZero();
+        jdbc.update("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", "elek", encoder.encode("password123"), "USER");
+        mockMvc.perform(post("/register").with(csrf()).param("username", "elek").param("password", "password123"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Ez a felhasználónév már foglalt.")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("value=\"password123\""))));
-        mockMvc.perform(post("/regisztracio").param("username", "masik").param("password", "password123"))
+        mockMvc.perform(post("/register").param("username", "masik").param("password", "password123"))
                 .andExpect(status().isForbidden());
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM felhasznalo", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Integer.class)).isEqualTo(1);
     }
 
     @Test
     void storedAdminRoleIsRecognized() throws Exception {
-        jdbc.update("INSERT INTO felhasznalo (username, jelszo_hash, szerepkor) VALUES (?, ?, ?)", "admin", encoder.encode("password123"), "ADMIN");
-        mockMvc.perform(formLogin().user("admin").password("password123"))
-                .andExpect(authenticated().withRoles("ADMIN"));
+        jdbc.update("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", "admin", encoder.encode("password123"), "ADMIN");
+        mockMvc.perform(post("/abc123/login").contextPath("/abc123").with(csrf())
+                        .param("username", "admin").param("password", "password123"))
+                .andExpect(authenticated().withRoles("ADMIN"))
+                .andExpect(redirectedUrl("/abc123/admin"));
     }
 
     @Test
-    void loginReturnsToRequestedPageUnderContextPath() throws Exception {
-        jdbc.update("INSERT INTO felhasznalo (username, jelszo_hash, szerepkor) VALUES (?, ?, ?)",
+    void profileIsProtectedAndDisplaysTheLoggedInUser() throws Exception {
+        mockMvc.perform(get("/abc123/user").contextPath("/abc123"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/abc123/user").contextPath("/abc123")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("elek").roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("elek")))
+                .andExpect(content().string(containsString("/abc123/logout")));
+    }
+
+    @Test
+    void loginRedirectsToProfileUnderContextPath() throws Exception {
+        jdbc.update("INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
                 "elek", encoder.encode("password123"), "USER");
         var savedRequest = mockMvc.perform(get("/abc123/uzenetek").contextPath("/abc123"))
                 .andExpect(status().is3xxRedirection())
@@ -108,22 +122,22 @@ class AutentikacioTest {
         mockMvc.perform(post("/abc123/login").contextPath("/abc123").session(session).with(csrf())
                         .param("username", "elek").param("password", "password123"))
                 .andExpect(authenticated().withRoles("USER"))
-                .andExpect(redirectedUrlPattern("**/abc123/uzenetek?continue"));
+                .andExpect(redirectedUrl("/abc123/user"));
     }
 
     @Test
-    void directLoginReturnsToHome() throws Exception {
-        jdbc.update("INSERT INTO felhasznalo (username, jelszo_hash, szerepkor) VALUES (?, ?, ?)",
+    void directLoginReturnsToProfile() throws Exception {
+        jdbc.update("INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
                 "elek", encoder.encode("password123"), "USER");
         mockMvc.perform(post("/abc123/login").contextPath("/abc123").with(csrf())
                         .param("username", "elek").param("password", "password123"))
                 .andExpect(authenticated().withRoles("USER"))
-                .andExpect(redirectedUrl("/abc123/"));
+                .andExpect(redirectedUrl("/abc123/user"));
     }
 
     @Test
     void savedAdminRequestDoesNotGrantAdminAccess() throws Exception {
-        jdbc.update("INSERT INTO felhasznalo (username, jelszo_hash, szerepkor) VALUES (?, ?, ?)",
+        jdbc.update("INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
                 "elek", encoder.encode("password123"), "USER");
         var savedRequest = mockMvc.perform(get("/admin"))
                 .andExpect(status().is3xxRedirection()).andReturn();
@@ -132,7 +146,7 @@ class AutentikacioTest {
         var login = mockMvc.perform(post("/login").session(session).with(csrf())
                         .param("username", "elek").param("password", "password123"))
                 .andExpect(authenticated().withRoles("USER"))
-                .andExpect(redirectedUrlPattern("**/admin?continue")).andReturn();
+                .andExpect(redirectedUrl("/user")).andReturn();
         MockHttpSession authenticatedSession = (MockHttpSession) login.getRequest().getSession(false);
         mockMvc.perform(get("/admin").session(authenticatedSession).param("continue", ""))
                 .andExpect(status().isForbidden());

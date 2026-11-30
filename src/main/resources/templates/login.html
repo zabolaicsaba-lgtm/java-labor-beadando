@@ -17,12 +17,12 @@
         <li><a th:href="@{/kapcsolat}">Kapcsolat</a></li>
         <li><a th:href="@{/diagram}">Diagram</a></li>
         <li><a th:href="@{/rest}">REST</a></li>
-        <th:block th:replace="~{auth-menu :: auth}"></th:block>
+        <th:block th:replace="~{menu :: menu}"></th:block>
     </ul></nav>
     <main id="main"><section class="main">
-        <p th:if="${!adatbazisElerheto}" role="alert">A bejelentkezés jelenleg nem érhető el.</p>
-        <div th:if="${adatbazisElerheto}">
-            <p th:if="${regisztralt}" role="status">Sikeres regisztráció. Most már bejelentkezhetsz.</p>
+
+        <div>
+            <p th:if="${param.registered}" role="status">Sikeres regisztráció. Most már bejelentkezhetsz.</p>
             <p th:if="${param.error}" role="alert">Hibás felhasználónév vagy jelszó.</p>
             <form th:action="@{/login}" method="post">
                 <label for="username">Felhasználónév</label>

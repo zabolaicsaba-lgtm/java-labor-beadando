@@ -1,5 +1,8 @@
 package org.example.javalaborbeadando.felhasznalo;
 
+import org.example.javalaborbeadando.entity.User;
+import org.example.javalaborbeadando.repository.UserRepository;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -15,29 +18,29 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class FelhasznaloRepositoryTest {
 
     @Autowired
-    private FelhasznaloRepository repository;
+    private UserRepository repository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @Test
     void savesAndFindsUserByUsername() {
-        Felhasznalo saved = repository.saveAndFlush(new Felhasznalo("teszt", "teszt-hash", "USER"));
+        User saved = repository.saveAndFlush(new User("teszt", "teszt-hash", "USER"));
 
         assertThat(saved.getId()).isNotNull().isPositive();
-        Felhasznalo found = repository.findByUsername("teszt").orElseThrow();
+        User found = repository.findByUsername("teszt").orElseThrow();
         assertThat(found.getId()).isEqualTo(saved.getId());
-        assertThat(found.getJelszoHash()).isEqualTo("teszt-hash");
-        assertThat(found.getSzerepkor()).isEqualTo("USER");
+        assertThat(found.getPassword()).isEqualTo("teszt-hash");
+        assertThat(found.getRole()).isEqualTo("USER");
         assertThat(repository.findByUsername("ismeretlen")).isEmpty();
     }
 
     @Test
     void rejectsDuplicateUsernames() {
-        jdbcTemplate.update("INSERT INTO felhasznalo (username, jelszo_hash, szerepkor) VALUES (?, ?, ?)",
+        jdbcTemplate.update("INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
                 "teszt", "hash", "USER");
         assertThatThrownBy(() -> jdbcTemplate.update(
-                "INSERT INTO felhasznalo (username, jelszo_hash, szerepkor) VALUES (?, ?, ?)",
+                "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
                 "teszt", "masik-hash", "USER"))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }

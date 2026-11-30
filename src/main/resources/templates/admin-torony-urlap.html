@@ -12,7 +12,7 @@
     <nav id="nav" aria-label="Fő navigáció"><ul>
         <li><a th:href="@{/}">Főoldal</a></li><li><a th:href="@{/adatbazis}">Adatbázis</a></li>
         <li><a th:href="@{/kapcsolat}">Kapcsolat</a></li><li><a th:href="@{/diagram}">Diagram</a></li>
-        <li><a th:href="@{/rest}">REST</a></li><th:block th:replace="~{auth-menu :: auth}"></th:block>
+        <li><a th:href="@{/rest}">REST</a></li><th:block th:replace="~{menu :: menu}"></th:block>
     </ul></nav>
     <main id="main"><section class="main">
         <form th:action="${modositas} ? @{/admin/{id}/szerkesztes(id=${id})} : @{/admin/uj}" th:object="${adatok}" method="post">

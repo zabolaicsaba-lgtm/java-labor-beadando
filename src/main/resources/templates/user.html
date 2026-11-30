@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Stellar by HTML5 UP, adapted for this application; CC BY 3.0. -->
+<html lang="hu" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profil · Szélerőművek</title>
+    <link rel="stylesheet" th:href="@{/assets/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div id="wrapper">
+    <header id="header"><h1>Profil</h1></header>
+    <nav id="nav" aria-label="Fő navigáció"><ul>
+        <li><a th:href="@{/}">Főoldal</a></li>
+        <li><a th:href="@{/adatbazis}">Adatbázis</a></li>
+        <li><a th:href="@{/kapcsolat}">Kapcsolat</a></li>
+        <li><a th:href="@{/diagram}">Diagram</a></li>
+        <li><a th:href="@{/rest}">REST</a></li>
+        <th:block th:replace="~{menu :: menu}"></th:block>
+    </ul></nav>
+    <main id="main"><section class="main">
+        <h2>Bejelentkezett felhasználó</h2>
+        <p>Felhasználónév: <strong sec:authentication="name"></strong></p>
+    </section></main>
+    <footer th:replace="~{footer :: footer}"></footer>
+</div>
+</body>
+</html>

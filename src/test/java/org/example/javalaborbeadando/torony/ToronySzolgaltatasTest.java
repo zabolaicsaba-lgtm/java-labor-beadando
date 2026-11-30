@@ -1,13 +1,14 @@
 package org.example.javalaborbeadando.torony;
 
+import org.example.javalaborbeadando.service.ToronySzolgaltatas;
+import org.example.javalaborbeadando.dto.ToronyAdatok;
+
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
-
 import java.util.NoSuchElementException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,7 +22,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.open-in-view=false"
 })
-@ActiveProfiles("mysql")
 class ToronySzolgaltatasTest {
 
     @Autowired

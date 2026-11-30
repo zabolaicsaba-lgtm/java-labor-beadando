@@ -1,11 +1,14 @@
 package org.example.javalaborbeadando.torony;
 
+import org.example.javalaborbeadando.entity.Torony;
+import org.example.javalaborbeadando.repository.ToronyRepository;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.example.javalaborbeadando.helyszin.HelyszinRepository;
+import org.example.javalaborbeadando.repository.HelyszinRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

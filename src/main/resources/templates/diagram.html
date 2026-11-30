@@ -23,14 +23,14 @@
             <li><a th:href="@{/kapcsolat}">Kapcsolat</a></li>
             <li><a th:href="@{/diagram}" class="active" aria-current="page">Diagram</a></li>
             <li><a th:href="@{/rest}">REST</a></li>
-            <th:block th:replace="~{auth-menu :: auth}"></th:block>
+            <th:block th:replace="~{menu :: menu}"></th:block>
         </ul>
     </nav>
     <main id="main">
         <section class="main">
             <header class="major"><h2>Széltornyok megyénként</h2></header>
-            <p th:if="${!adatbazisElerheto}" role="alert">A diagram jelenleg nem érhető el. Az üzemeltetőnek be kell állítania az adatbázis-kapcsolatot.</p>
-            <div th:if="${adatbazisElerheto}">
+
+            <div>
                 <p>Az ábra a forrásban szereplő tornyok darabszámát összegzi megyénként.
                     Csak a tornyokkal rendelkező megyék szerepelnek. Az adatok nem feltétlenül aktuálisak.</p>
                 <p th:if="${#lists.isEmpty(osszesites)}">Az adatbázisban még nincs diagramhoz használható széltoronyadat.</p>

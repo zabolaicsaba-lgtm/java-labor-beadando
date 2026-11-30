@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,7 +27,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.open-in-view=false"
 })
-@ActiveProfiles("mysql")
 @AutoConfigureMockMvc
 class AdminToronyControllerTest {
 
@@ -62,7 +60,7 @@ class AdminToronyControllerTest {
     void everyPageShowsCreatorsAndTemplateAttribution() throws Exception {
         jdbc.update("INSERT INTO torony (id, darab, teljesitmeny, kezdev, helyszinid) VALUES (10, 2, 2000, 2010, 4)");
         for (String path : new String[]{"/", "/adatbazis", "/kapcsolat", "/diagram", "/rest",
-                "/login", "/regisztracio", "/uzenetek", "/admin", "/admin/uj",
+                "/login", "/register", "/user", "/uzenetek", "/admin", "/admin/uj",
                 "/admin/10/szerkesztes", "/admin/10/torles"}) {
             mockMvc.perform(get(path).with(user("admin").roles("ADMIN")))
                     .andExpect(status().isOk())

@@ -27,15 +27,15 @@
     <main id="main">
         <section class="main">
             <header class="major"><h2>Végpontok</h2></header>
-            <p>A GET végpontok bejelentkezés nélkül elérhetők. A módosításokhoz ADMIN jogosultság és HTTP Basic azonosítás szükséges; jelszót csak HTTPS-kapcsolaton küldj.</p>
+            <p>A GET végpontok bejelentkezés nélkül elérhetők. A módosításokhoz ADMIN jogosultság és HTTP Basic azonosítás szükséges; jelszót csak HTTPS-kapcsolaton küldj. A válaszok a települést és a megyét is tartalmazzák.</p>
             <ul>
                 <li><strong>GET</strong> <a th:href="@{/api/tornyok}"><code th:text="@{/api/tornyok}"></code></a> – az összes széltoronyrekord.</li>
                 <li><strong>GET</strong> <a th:href="@{/api/tornyok/1}"><code th:text="@{/api/tornyok/1}"></code></a> – egy rekord azonosító alapján; az 1 helyére más azonosító is írható.</li>
-                <li><strong>POST</strong> /api/tornyok – új rekord JSON-adatokkal.</li>
-                <li><strong>PUT</strong> /api/tornyok/{id} – rekord módosítása JSON-adatokkal.</li>
-                <li><strong>DELETE</strong> /api/tornyok/{id} – rekord törlése.</li>
+                <li><strong>POST</strong> <code th:text="@{/api/tornyok}"></code> – új rekord JSON-adatokkal; válasz: 201 és Location fejléc.</li>
+                <li><strong>PUT</strong> <code th:text="@{/api/tornyok/1}"></code> – rekord módosítása ugyanazokkal a JSON-mezőkkel.</li>
+                <li><strong>DELETE</strong> <code th:text="@{/api/tornyok/1}"></code> – rekord törlése; válasz: 204.</li>
             </ul>
-            <p>A POST és PUT JSON mezői: darab, teljesitmeny, kezdev, helyszinId. Nem létező torony vagy helyszín esetén a válasz HTTP 404.</p>
+            <p>A POST és PUT JSON mezői: darab, teljesitmeny, kezdev, helyszinId. Nem létező torony vagy helyszín esetén a válasz HTTP 404, hibás adatnál 400, hiányzó bejelentkezésnél 401, USER szerepkörnél 403.</p>
         </section>
     </main>
     <footer th:replace="~{footer :: footer}"></footer>
